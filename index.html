@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Polli Point — Order Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Noto Serif Bengali", serif;
+        background: #f4f7f4;
+        margin: 0;
+        padding: 16px;
+        color: #1b2a1e;
+      }
+      .card {
+        max-width: 720px;
+        margin: auto;
+        background: #fff;
+        border-radius: 14px;
+        padding: 18px;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.07);
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 20px;
+        color: #14532d;
+        font-weight: 700;
+      }
+      .sub {
+        font-size: 13px;
+        color: #4b5563;
+        margin-bottom: 14px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 12px;
+      }
+      th,
+      td {
+        border-bottom: 1px solid #e5e7eb;
+        padding: 8px 6px;
+        text-align: left;
+        font-size: 14px;
+      }
+      th {
+        background: #ecfdf5;
+        color: #14532d;
+        font-weight: 600;
+      }
+      select,
+      input[type="number"] {
+        font-family: "Noto Serif Bengali", serif;
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 14px;
+        box-sizing: border-box;
+        background: #fff;
+      }
+      .num {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .btn-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .btn {
+        font-family: "Noto Serif Bengali", serif;
+        background: #15803d;
+        color: #fff;
+        border: none;
+        padding: 9px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .btn.secondary {
+        background: #e5e7eb;
+        color: #111827;
+      }
+      .btn.whatsapp {
+        background: #16a34a;
+        width: 100%;
+        margin-top: 12px;
+        font-weight: 600;
+        padding: 11px;
+      }
+      .btn.whatsapp:hover {
+        background: #15803d;
+      }
+      .summary {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 12px;
+        padding: 14px;
+        margin-top: 12px;
+      }
+      .row-flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin: 8px 0;
+        font-size: 15px;
+      }
+      .delivery-input-wrap {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .delivery-input-wrap input {
+        width: 110px;
+        text-align: right;
+        font-weight: 600;
+      }
+      .total {
+        font-size: 18px;
+        font-weight: 700;
+        color: #14532d;
+        border-top: 1px dashed #86efac;
+        padding-top: 10px;
+        margin-top: 10px;
+      }
+      .note {
+        font-size: 12px;
+        color: #4b5563;
+        margin-top: 8px;
+      }
+      .credit-box {
+        max-width: 720px;
+        margin: 16px auto 0;
+        background: #fff;
+        border-radius: 14px;
+        padding: 14px 18px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+        border-top: 3px solid #15803d;
+        font-size: 13px;
+        color: #374151;
+        text-align: center;
+      }
+      .credit-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #14532d;
+        margin-bottom: 2px;
+      }
+      .credit-bio {
+        font-size: 12.5px;
+        color: #4b5563;
+        margin: 2px 0 8px;
+      }
+      .credit-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px 12px;
+      }
+      .credit-links a {
+        color: #15803d;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 12.5px;
+      }
+      .credit-links a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>🌿 Polli Point — মূল্য ক্যালকুলেটর</h1>
+      <div class="sub">
+        পণ্য ও পরিমাণ সিলেক্ট করুন • অর্ডার/WhatsApp: 01615-745465
+      </div>
+
+      <table id="calcTable">
+        <thead>
+          <tr>
+            <th style="width: 52%">পণ্য ও সাইজ</th>
+            <th style="width: 16%">পরিমাণ</th>
+            <th class="num" style="width: 15%">দর (৳)</th>
+            <th class="num" style="width: 17%">মোট (৳)</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+
+      <div class="btn-group">
+        <button class="btn" onclick="addRow()">+ আরেকটি পণ্য</button>
+        <button class="btn secondary" onclick="resetCalc()">রিসেট</button>
+      </div>
+
+      <div class="summary">
+        <div class="row-flex">
+          <span>মোট পণ্যের মূল্য (চার্জ ছাড়া):</span>
+          <strong id="subtotal">৳0</strong>
+        </div>
+        <div class="row-flex">
+          <span>ডেলিভারি চার্জ (ম্যানুয়ালি বসান):</span>
+          <div class="delivery-input-wrap">
+            <span>৳</span>
+            <input
+              type="number"
+              id="deliveryCharge"
+              min="0"
+              placeholder="0"
+              value=""
+              oninput="recalc()"
+            />
+          </div>
+        </div>
+        <div class="row-flex total">
+          <span>সর্বমোট বিল (ডেলিভারি চার্জসহ):</span>
+          <span id="grandTotal">৳0</span>
+        </div>
+
+        <button class="btn whatsapp" id="copyBtn" onclick="copyBill()">
+          📋 Copy Bill (WhatsApp)
+        </button>
+
+        <div class="note">
+          💡 নোট: ডেলিভারি চার্জ ম্যানুয়ালি বসাতে হবে।
+          <br />📦 ডেলিভারি চার্জ : পাবনার মধ্যে ৬০৳ (১ কেজি পর্যন্ত) | পাবনার
+          বাইরে ১৫০৳ (১ কেজি)। পরবর্তী প্রতি কেজি ২০ টাকা করে যোগ হবে।
+        </div>
+      </div>
+    </div>
+
+    <!-- Developer Credit -->
+    <div class="credit-box">
+      <div class="credit-title">💻 Developed by ROKY18</div>
+      <div class="credit-bio">MERN Stack Developer</div>
+      <div class="credit-links">
+        <a
+          href="https://roky18.github.io/Protfolieo/"
+          target="_blank"
+          rel="noopener"
+          >🌐 Portfolio</a
+        >
+        <a href="https://github.com/roky18" target="_blank" rel="noopener"
+          >GitHub</a
+        >
+        <a href="https://linkedin.com/in/roky18" target="_blank" rel="noopener"
+          >LinkedIn</a
+        >
+        <a href="https://facebook.com/rokymax626" target="_blank" rel="noopener"
+          >Facebook</a
+        >
+        <a href="mailto:roky18bd@gmail.com">✉️ Email</a>
+        <a href="tel:+8801727020930">📞 +8801727020930</a>
+      </div>
+    </div>
+
+    <script>
+      const PRICES = [
+        { label: "🌶️ মরিচ গুঁড়া - ২০০ গ্রাম", price: 169 },
+        { label: "🌶️ মরিচ গুঁড়া - ৪০০ গ্রাম", price: 329 },
+        { label: "🌶️ মরিচ গুঁড়া - ১ কেজি", price: 689 },
+        { label: "🫚 হলুদ গুঁড়া - ২০০ গ্রাম", price: 119 },
+        { label: "🫚 হলুদ গুঁড়া - ৪০০ গ্রাম", price: 219 },
+        { label: "🫚 হলুদ গুঁড়া - ১ কেজি", price: 539 },
+        { label: "🌱 ধনে গুঁড়া - ২০০ গ্রাম", price: 99 },
+        { label: "🌱 ধনে গুঁড়া - ৪০০ গ্রাম", price: 189 },
+        { label: "🌱 ধনে গুঁড়া - ১ কেজি", price: 419 },
+        { label: "🍯 ঘি - ২৫০ গ্রাম", price: 415 },
+        { label: "🍯 ঘি - ৫০০ গ্রাম", price: 785 },
+        { label: "🍯 ঘি - ১ কেজি", price: 1645 },
+      ];
+
+      const tbody = document.getElementById("rows");
+
+      function addRow(defaultIdx = -1, qty = "") {
+        const tr = document.createElement("tr");
+        const options =
+          `<option value="" disabled ${defaultIdx === -1 ? "selected" : ""}>নির্বাচন করুন</option>` +
+          PRICES.map(
+            (p, i) =>
+              `<option value="${p.price}" ${i === defaultIdx ? "selected" : ""}>${p.label}</option>`,
+          ).join("");
+
+        tr.innerHTML = `
+          <td><select onchange="recalc()">${options}</select></td>
+          <td><input type="number" min="1" placeholder="পরিমাণ" value="${qty}" oninput="recalc()" /></td>
+          <td class="num unit">৳0</td>
+          <td class="num line">৳0</td>
+        `;
+        tbody.appendChild(tr);
+        recalc();
+      }
+
+      function recalc() {
+        let sum = 0;
+        tbody.querySelectorAll("tr").forEach((tr) => {
+          const price = Number(tr.querySelector("select").value || 0);
+          const qty = Math.max(0, Number(tr.querySelector("input").value || 0));
+          const line = price * qty;
+          tr.querySelector(".unit").textContent =
+            "৳" + price.toLocaleString("en-IN");
+          tr.querySelector(".line").textContent =
+            "৳" + line.toLocaleString("en-IN");
+          sum += line;
+        });
+        const delivery = Math.max(
+          0,
+          Number(document.getElementById("deliveryCharge").value || 0),
+        );
+        const grand = sum + delivery;
+
+        document.getElementById("subtotal").textContent =
+          "৳" + sum.toLocaleString("en-IN");
+        document.getElementById("grandTotal").textContent =
+          "৳" + grand.toLocaleString("en-IN");
+      }
+
+      function copyBill() {
+        let items = [];
+        let sum = 0;
+
+        tbody.querySelectorAll("tr").forEach((tr) => {
+          const select = tr.querySelector("select");
+          const price = Number(select.value || 0);
+          const qty = Math.max(0, Number(tr.querySelector("input").value || 0));
+          if (price > 0 && qty > 0) {
+            const name = select.options[select.selectedIndex].text;
+            const line = price * qty;
+            sum += line;
+            items.push(
+              `• ${name} × ${qty} = ${line.toLocaleString("en-IN")} ৳`,
+            );
+          }
+        });
+
+        if (items.length === 0) {
+          alert("অনুগ্রহ করে অন্তত একটি পণ্য ও পরিমাণ নির্বাচন করুন।");
+          return;
+        }
+
+        const delivery = Math.max(
+          0,
+          Number(document.getElementById("deliveryCharge").value || 0),
+        );
+        const grand = sum + delivery;
+
+        const text = `🌿 Polli Point — অর্ডার বিল
+------------------------
+${items.join("\n")}
+------------------------
+পণ্যের মূল্য: ${sum.toLocaleString("en-IN")} ৳
+ডেলিভারি চার্জ: ${delivery.toLocaleString("en-IN")} ৳
+সর্বমোট বিল: ${grand.toLocaleString("en-IN")} ৳
+
+অর্ডার/WhatsApp: 01615-745465
+খাঁটি স্বাদ, ভরসার হাত—Polli Point 🌿`;
+
+        navigator.clipboard.writeText(text).then(() => {
+          const btn = document.getElementById("copyBtn");
+          const oldText = btn.textContent;
+          btn.textContent = "✅ বিল কপি হয়েছে!";
+          setTimeout(() => {
+            btn.textContent = oldText;
+          }, 2000);
+        });
+      }
+
+      function resetCalc() {
+        tbody.innerHTML = "";
+        document.getElementById("deliveryCharge").value = "";
+        addRow(-1, "");
+        addRow(-1, "");
+      }
+
+      resetCalc();
+    </script>
+  </body>
+</html>
