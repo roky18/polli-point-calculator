@@ -31,6 +31,7 @@
         font-size: 20px;
         color: #14532d;
         font-weight: 700;
+        text-align: center;
       }
       .sub {
         display: flex;
@@ -39,11 +40,19 @@
         gap: 2px;
         text-align: center;
         line-height: 1.4;
+        margin-bottom: 14px;
+        color: #4b5563;
+        font-size: 14px;
+      }
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
       }
       table {
         width: 100%;
         border-collapse: collapse;
         margin-bottom: 12px;
+        min-width: 480px;
       }
       th,
       td {
@@ -51,6 +60,7 @@
         padding: 8px 6px;
         text-align: left;
         font-size: 14px;
+        vertical-align: middle;
       }
       th {
         background: #ecfdf5;
@@ -58,7 +68,10 @@
         font-weight: 600;
       }
       select,
-      input[type="number"] {
+      input[type="number"],
+      input[type="text"],
+      input[type="tel"],
+      textarea {
         font-family: "Noto Serif Bengali", serif;
         width: 100%;
         padding: 8px;
@@ -67,10 +80,27 @@
         font-size: 14px;
         box-sizing: border-box;
         background: #fff;
+        color: #1b2a1e;
       }
       .num {
         text-align: right;
         white-space: nowrap;
+      }
+      .center {
+        text-align: center;
+      }
+      .btn-del {
+        background: #fee2e2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+        border-radius: 6px;
+        padding: 5px 9px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .btn-del:hover {
+        background: #fecaca;
       }
       .btn-group {
         display: flex;
@@ -100,6 +130,34 @@
       }
       .btn.whatsapp:hover {
         background: #15803d;
+      }
+      .customer-box {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 14px;
+        margin-top: 12px;
+      }
+      .customer-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #14532d;
+        margin-bottom: 10px;
+      }
+      .customer-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .customer-grid .full {
+        grid-column: 1 / -1;
+      }
+      .field label {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 4px;
       }
       .summary {
         background: #f0fdf4;
@@ -138,6 +196,34 @@
         font-size: 12px;
         color: #4b5563;
         margin-top: 8px;
+        line-height: 1.5;
+      }
+      .toast {
+        margin-top: 10px;
+        padding: 0 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: center;
+        opacity: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: all 0.2s ease;
+      }
+      .toast.show {
+        padding: 9px 12px;
+        max-height: 60px;
+        opacity: 1;
+      }
+      .toast.success {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #86efac;
+      }
+      .toast.warn {
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fcd34d;
       }
       .credit-box {
         max-width: 720px;
@@ -177,6 +263,11 @@
       .credit-links a:hover {
         text-decoration: underline;
       }
+      @media (max-width: 560px) {
+        .customer-grid {
+          grid-template-columns: 1fr;
+        }
+      }
     </style>
   </head>
   <body>
@@ -187,30 +278,65 @@
         <span>অর্ডার করুন WhatsApp: 01615-745465</span>
       </div>
 
-      <table id="calcTable">
-        <thead>
-          <tr>
-            <th style="width: 52%">পণ্য ও সাইজ</th>
-            <th style="width: 16%">পরিমাণ</th>
-            <th class="num" style="width: 15%">দর (৳)</th>
-            <th class="num" style="width: 17%">মোট (৳)</th>
-          </tr>
-        </thead>
-        <tbody id="rows"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table id="calcTable">
+          <thead>
+            <tr>
+              <th style="width: 46%">পণ্য ও সাইজ</th>
+              <th style="width: 16%">পরিমাণ</th>
+              <th class="num" style="width: 14%">দর (৳)</th>
+              <th class="num" style="width: 15%">মোট (৳)</th>
+              <th class="center" style="width: 9%">বাদ</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
 
       <div class="btn-group">
-        <button class="btn" onclick="addRow()">+ আরেকটি পণ্য</button>
-        <button class="btn secondary" onclick="resetCalc()">রিসেট</button>
+        <button type="button" class="btn" onclick="addRow()">
+          + আরেকটি পণ্য
+        </button>
+        <button type="button" class="btn secondary" onclick="resetCalc()">
+          রিসেট
+        </button>
+      </div>
+
+      <div class="customer-box">
+        <div class="customer-title">👤 কাস্টমারের তথ্য যোগ করুন</div>
+        <div class="customer-grid">
+          <div class="field">
+            <label for="custName">Name</label>
+            <input type="text" id="custName" placeholder="কাস্টমারের নাম" />
+          </div>
+          <div class="field">
+            <label for="custPhone">Phone Number (English)</label>
+            <input
+              type="tel"
+              id="custPhone"
+              inputmode="numeric"
+              placeholder="01XXXXXXXXX"
+              oninput="enforceEnglishPhone(this)"
+            />
+          </div>
+          <div class="field full">
+            <label for="custAddress">Address</label>
+            <textarea
+              id="custAddress"
+              rows="2"
+              placeholder="জেলা, থানা, গ্রাম/এলাকা"
+            ></textarea>
+          </div>
+        </div>
       </div>
 
       <div class="summary">
         <div class="row-flex">
-          <span>মোট পণ্যের মূল্য (চার্জ ছাড়া):</span>
+          <span>মোট পণ্যের মূল্য:</span>
           <strong id="subtotal">৳0</strong>
         </div>
         <div class="row-flex">
-          <span>ডেলিভারি চার্জ (ম্যানুয়ালি বসান):</span>
+          <span>ডেলিভারি চার্জ :</span>
           <div class="delivery-input-wrap">
             <span>৳</span>
             <input
@@ -228,14 +354,23 @@
           <span id="grandTotal">৳0</span>
         </div>
 
-        <button class="btn whatsapp" id="copyBtn" onclick="copyBill()">
+        <button
+          type="button"
+          class="btn whatsapp"
+          id="copyBtn"
+          onclick="copyBill()"
+        >
           📋 Copy Bill (WhatsApp)
         </button>
 
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
         <div class="note">
-          💡 নোট: ডেলিভারি চার্জ ম্যানুয়ালি বসাতে হবে।
-          <br />📦 ডেলিভারি চার্জ : পাবনার মধ্যে ৬০৳ (১ কেজি পর্যন্ত) | পাবনার
-          বাইরে ১৫০৳ (১ কেজি)। পরবর্তী প্রতি কেজি ২০ টাকা করে যোগ হবে।
+          💡 নোট: ডেলিভারি চার্জ ম্যানুয়ালি বসাতে হবে। ১ কেজি বা তার বেশি ঘি
+          অর্ডারে ঘি এর ডেলিভারি চার্জ ফ্রি।
+          <br />📦 ডেলিভারি চার্জ: পাবনার মধ্যে ৬০৳ (১ কেজি পর্যন্ত) | পাবনার
+          বাইরে ১১৫৳ (৫০০ গ্রাম) / ১৩৫৳ (১ কেজি)। পরবর্তী প্রতি কেজি ২০ টাকা করে
+          যোগ হবে।
         </div>
       </div>
     </div>
@@ -281,7 +416,45 @@
         { label: "🍯 ঘি - ১ কেজি", price: 1645 },
       ];
 
+      const BN_DIGITS = {
+        "০": "0",
+        "১": "1",
+        "২": "2",
+        "৩": "3",
+        "৪": "4",
+        "৫": "5",
+        "৬": "6",
+        "৭": "7",
+        "৮": "8",
+        "৯": "9",
+      };
+
       const tbody = document.getElementById("rows");
+
+      function toEnglishDigits(str) {
+        return String(str || "").replace(/[০-৯]/g, (d) => BN_DIGITS[d] || d);
+      }
+
+      function enforceEnglishPhone(input) {
+        const cleaned = toEnglishDigits(input.value).replace(
+          /[^0-9+\-\s]/g,
+          "",
+        );
+        if (input.value !== cleaned) {
+          input.value = cleaned;
+        }
+      }
+
+      function showToast(msg, type = "success") {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.className = `toast show ${type}`;
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => {
+          toast.textContent = "";
+          toast.className = "toast";
+        }, 2800);
+      }
 
       function addRow(defaultIdx = -1, qty = "") {
         const tr = document.createElement("tr");
@@ -297,9 +470,25 @@
           <td><input type="number" min="1" placeholder="পরিমাণ" value="${qty}" oninput="recalc()" /></td>
           <td class="num unit">৳0</td>
           <td class="num line">৳0</td>
+          <td class="center"><button type="button" class="btn-del" title="পণ্য বাদ দিন" onclick="removeRow(this)">✕</button></td>
         `;
         tbody.appendChild(tr);
         recalc();
+      }
+
+      function removeRow(btn) {
+        const tr = btn.closest("tr");
+        if (!tr) return;
+        if (tbody.querySelectorAll("tr").length <= 1) {
+          tr.querySelector("select").selectedIndex = 0;
+          tr.querySelector("input").value = "";
+          recalc();
+          showToast("রোটি খালি করা হয়েছে।", "success");
+          return;
+        }
+        tr.remove();
+        recalc();
+        showToast("পণ্যটি বাদ দেওয়া হয়েছে।", "success");
       }
 
       function recalc() {
@@ -345,9 +534,19 @@
         });
 
         if (items.length === 0) {
-          alert("অনুগ্রহ করে অন্তত একটি পণ্য ও পরিমাণ নির্বাচন করুন।");
+          showToast(
+            "⚠️ অনুগ্রহ করে অন্তত একটি পণ্য ও পরিমাণ নির্বাচন করুন।",
+            "warn",
+          );
           return;
         }
+
+        const name = document.getElementById("custName").value.trim() || "—";
+        const phone =
+          toEnglishDigits(document.getElementById("custPhone").value.trim()) ||
+          "—";
+        const address =
+          document.getElementById("custAddress").value.trim() || "—";
 
         const delivery = Math.max(
           0,
@@ -356,6 +555,9 @@
         const grand = sum + delivery;
 
         const text = `🌿 Polli Point — অর্ডার বিল
+Name: ${name}
+Phone: ${phone}
+Address: ${address}
 ------------------------
 ${items.join("\n")}
 ------------------------
@@ -369,7 +571,8 @@ ${items.join("\n")}
         navigator.clipboard.writeText(text).then(() => {
           const btn = document.getElementById("copyBtn");
           const oldText = btn.textContent;
-          btn.textContent = "✅ বিল কপি হয়েছে!";
+          btn.textContent = "✅ বিল কপি হয়েছে!";
+          showToast("✅ কাস্টমারের তথ্যসহ বিল কপি হয়েছে!", "success");
           setTimeout(() => {
             btn.textContent = oldText;
           }, 2000);
@@ -379,6 +582,9 @@ ${items.join("\n")}
       function resetCalc() {
         tbody.innerHTML = "";
         document.getElementById("deliveryCharge").value = "";
+        document.getElementById("custName").value = "";
+        document.getElementById("custPhone").value = "";
+        document.getElementById("custAddress").value = "";
         addRow(-1, "");
         addRow(-1, "");
       }

@@ -26,7 +26,7 @@
 ## 🚀 Live Demo & Setup
 
 - **Live URL:** https://roky18.github.io/polli-point-calculator/
-1. রিপোজিটরিতে `index.html` ও `README.md` রাখুন।
+1. রিপোজিটরিতে `index.html` রাখুন।
 2. **Settings → Pages** থেকে `main` ব্রাঞ্চ ও `/ (root)` সিলেক্ট করে GitHub Pages চালু করুন।
 
 ## 💻 Developer
