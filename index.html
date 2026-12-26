@@ -267,7 +267,6 @@
         text-decoration: underline;
       }
 
-      /* Single-row compact responsive table on mobile */
       @media (max-width: 560px) {
         body {
           padding: 10px;
@@ -552,7 +551,7 @@
           "৳" + grand.toLocaleString("en-IN");
       }
 
-      function copyBill() {
+      async function copyBill() {
         let items = [];
         let sum = 0;
 
@@ -605,15 +604,51 @@ ${items.join("\n")}
 অর্ডার/WhatsApp: 01615-745465
 খাঁটি স্বাদ, ভরসার হাত—Polli Point 🌿`;
 
-        navigator.clipboard.writeText(text).then(() => {
-          const btn = document.getElementById("copyBtn");
-          const oldText = btn.textContent;
+        const btn = document.getElementById("copyBtn");
+        const oldText = btn.textContent;
+
+        const onSuccess = () => {
           btn.textContent = "✅ বিল কপি হয়েছে!";
           showToast("✅ কাস্টমারের তথ্যসহ বিল কপি হয়েছে!", "success");
           setTimeout(() => {
             btn.textContent = oldText;
           }, 2000);
-        });
+        };
+
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            onSuccess();
+            return;
+          }
+        } catch (_) {
+          // Fallback below
+        }
+
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "0";
+          ta.style.left = "0";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (ok) {
+            onSuccess();
+            return;
+          }
+        } catch (_) {
+          // Fallback below
+        }
+
+        window.prompt("এই ব্রাউজারে অটো কপি ব্লক আছে, বিলটি কপি করুন:", text);
+        showToast("⚠️ অটো কপি হয়নি—ম্যানুয়ালি কপি করুন।", "warn");
       }
 
       function resetCalc() {
